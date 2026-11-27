@@ -17,7 +17,7 @@ return {
 
       local parsers = {
         "css", "html", "java", "javascript", "json", "lua", "php",
-        "svelte", "tsx", "typescript", "vue", "xml",
+        "python", "svelte", "tsx", "typescript", "vue", "xml", "c", "cpp",
       }
 
       if treesitter.install then
@@ -63,8 +63,45 @@ return {
     lazy = false,
     priority = 1000,
     config = function()
+      local function syntax_colors()
+        local set = vim.api.nvim_set_hl
+
+        -- variables
+        set(0, "@variable", { fg = "#f9e2af" })
+        set(0, "@variable.parameter", { fg = "#fab387" })
+        set(0, "@variable.member", { fg = "#89dceb" })
+        set(0, "@variable.builtin", { fg = "#94e2d5", bold = true })
+
+        -- LSP semantic tokens (override treesitter in Java/TS)
+        set(0, "@lsp.type.variable", { fg = "#f9e2af" })
+        set(0, "@lsp.type.parameter", { fg = "#fab387" })
+        set(0, "@lsp.type.property", { fg = "#89dceb" })
+        set(0, "@lsp.typemod.variable.local", { fg = "#f9e2af" })
+        set(0, "@lsp.typemod.variable.readonly", { fg = "#f9e2af" })
+        set(0, "@lsp.typemod.variable.static", { fg = "#f9e2af" })
+        set(0, "@lsp.typemod.variable.defaultLibrary", { fg = "#94e2d5" })
+
+        -- keywords, types, literals
+        set(0, "@keyword", { fg = "#cba6f7", bold = true })
+        set(0, "@keyword.modifier", { fg = "#cba6f7" })
+        set(0, "@keyword.type", { fg = "#cba6f7" })
+        set(0, "@type", { fg = "#89b4fa" })
+        set(0, "@type.builtin", { fg = "#89b4fa", italic = true })
+        set(0, "@string", { fg = "#a6e3a1" })
+        set(0, "@number", { fg = "#fab387" })
+        set(0, "@boolean", { fg = "#fab387" })
+        set(0, "@constant", { fg = "#f38ba8" })
+      end
+
       require("oxide").setup()
       vim.cmd.colorscheme("oxide")
+
+      syntax_colors()
+      vim.api.nvim_create_autocmd({ "ColorScheme", "LspAttach" }, {
+        callback = function()
+          vim.schedule(syntax_colors)
+        end,
+      })
     end,
   },
 
@@ -232,7 +269,6 @@ return {
           ["<C-Space>"] = cmp.mapping.complete(),
           ["<CR>"] = cmp.mapping.confirm({ select = true }),
           ["<Tab>"] = cmp.mapping.select_next_item(),
-          ["<S-Tab>"] = cmp.mapping.select_prev_item(),
         }),
 
         sources = cmp.config.sources({
@@ -352,22 +388,30 @@ return {
   },
 
   {
-    "akinsho/bufferline.nvim",
-    version = "*",
+    "abecodes/tabout.nvim",
+    event = "InsertEnter",
     dependencies = {
-      "nvim-tree/nvim-web-devicons",
+      "nvim-treesitter/nvim-treesitter",
+      "hrsh7th/nvim-cmp",
     },
     config = function()
-      require("bufferline").setup({
-        options = {
-          mode = "buffers",
-          separator_style = "slant",
-          show_buffer_close_icons = true,
-          show_close_icon = false,
-          color_icons = true,
-          enforce_regular_tabs = false,
-          always_show_bufferline = true,
+      require("tabout").setup({
+        tabkey = "<S-Tab>",
+        backwards_tabkey = "<C-S-Tab>", -- placeholder, unused
+        act_as_tab = false,
+        act_as_shift_tab = false,
+        completion = false,
+        tabouts = {
+          { open = "'", close = "'" },
+          { open = '"', close = '"' },
+          { open = "`", close = "`" },
+          { open = "(", close = ")" },
+          { open = "[", close = "]" },
+          { open = "{", close = "}" },
+          { open = "<", close = ">" },
         },
+        ignore_beginning = true,
+        exclude = {},
       })
     end,
   },
