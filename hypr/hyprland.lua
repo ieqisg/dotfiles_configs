@@ -239,9 +239,8 @@ hl.config({
 
     follow_mouse = 1,
 
-    sensitivity  = .85, -- -1.0 - 1.0, 0 means no modification.
 
-    touchpad     = {
+    touchpad = {
       natural_scroll = true,
     },
   },
@@ -257,12 +256,13 @@ hl.gesture({
 -- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Devices/ for more
 hl.device({
   name        = "epic-mouse-v1",
-  sensitivity = -0.5,
+  sensitivity = .7,
 })
 hl.config({
   ["input.accel_profile"] = "flat",
+
   -- Optional: adjust sensitivity if needed (-1.0 to 1.0)
-  ["input.sensitivity"] = 0.95,
+  ["input.sensitivity"] = .7,
 })
 
 
@@ -273,7 +273,9 @@ hl.config({
 local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 
 -- Example binds, see https://wiki.hypr.land/Configuring/Basics/Binds/ for more
-
+--
+hl.bind("SUPER + X", hl.dsp.window.resize(), { mouse = true })
+hl.bind("SUPER + Z", hl.dsp.window.drag(), { mouse = true })
 hl.bind(mainMod .. " + F12", hl.dsp.exec_cmd("postman"))
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + C", hl.dsp.exec_cmd("chromium"))
@@ -300,6 +302,7 @@ hl.bind(mainMod .. " + P",
   hl.dsp.exec_cmd('grim -g "$(slurp)" - | wl-copy --type image/png'))
 hl.bind(mainMod .. " + L",
   hl.dsp.exec_cmd("hyprlock"))
+hl.bind(mainMod .. " + W", hl.dsp.window.fullscreen({ action = "toggle" }))
 
 -- Switch workspaces with mainMod + [0-9]
 -- Move active window to a workspace with mainMod + SHIFT + [0-9]
@@ -425,6 +428,7 @@ hl.window_rule({
 hl.window_rule({
   name    = "kitty",
   match   = { class = "kitty" },
+  --opacity = 1.1
   opacity = "1.0 override 1.0 override 1.0 override"
 })
 
@@ -445,7 +449,8 @@ hl.window_rule({
 hl.on("hyprland.start", function()
   local home = os.getenv("HOME")
   hl.exec_cmd("waybar -c " ..
-    home .. "/.config/waybar/layouts/ceber.jsonc -s " .. home .. "/.config/waybar/styles/ceber.css & hyprpaper &")
+    home .. "/.config/waybar/config.jsonc -s " .. home .. "/.config/waybar/style.css & hyprpaper &")
+
   hl.exec_cmd("swayosd-server")
   hl.exec_cmd("wl-clip-persist --clipboard regular")
 end)
